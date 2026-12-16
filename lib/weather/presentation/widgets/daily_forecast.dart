@@ -12,6 +12,7 @@ class DailyForecast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (days.isEmpty) return const SizedBox.shrink();
     final low = days.map((d) => d.minTemperature).reduce(min);
     final high = days.map((d) => d.maxTemperature).reduce(max);
     const months = [
