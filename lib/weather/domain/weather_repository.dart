@@ -8,7 +8,7 @@ typedef WeatherData = ({
 });
 
 abstract interface class WeatherRepository {
-  Future<WeatherData> getWeather(String city);
+  Future<WeatherData> getWeather(String city, {int? cityId});
   Future<List<CityEntity>> findCities(String query);
 }
 

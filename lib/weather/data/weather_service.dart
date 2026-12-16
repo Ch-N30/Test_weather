@@ -10,8 +10,8 @@ class WeatherService {
   final NetworkService _network;
   final String _apiKey;
 
-  Map<String, String> _parameters(String city) => {
-    'q': city,
+  Map<String, String> _parameters(String city, {int? cityId}) => {
+    if (cityId == null) 'q': city else 'id': cityId.toString(),
     'appid': _apiKey,
     'units': ApiConstants.units,
     'lang': ApiConstants.language,
@@ -39,18 +39,18 @@ class WeatherService {
     }).toList();
   }
 
-  Future<WeatherDto> getWeather(String city) async {
+  Future<WeatherDto> getWeather(String city, {int? cityId}) async {
     final json = await _network.get(
       ApiConstants.weather,
-      queryParameters: _parameters(city),
+      queryParameters: _parameters(city, cityId: cityId),
     );
     return WeatherDto.fromJson(json);
   }
 
-  Future<List<ForecastDto>> getForecast(String city) async {
+  Future<List<ForecastDto>> getForecast(String city, {int? cityId}) async {
     final json = await _network.get(
       ApiConstants.forecast,
-      queryParameters: _parameters(city),
+      queryParameters: _parameters(city, cityId: cityId),
     );
     final list = json['list'];
     if (list is! List) {

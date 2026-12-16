@@ -11,10 +11,10 @@ class WeatherRepositoryImpl implements WeatherRepository {
   final WeatherService _service;
 
   @override
-  Future<WeatherData> getWeather(String city) {
+  Future<WeatherData> getWeather(String city, {int? cityId}) {
     return _request<WeatherData>(() async {
-      final weather = await _service.getWeather(city);
-      final forecast = await _service.getForecast(city);
+      final weather = await _service.getWeather(city, cityId: cityId);
+      final forecast = await _service.getForecast(city, cityId: cityId);
       return (
         current: WeatherMapper.current(city, weather),
         hourly: forecast

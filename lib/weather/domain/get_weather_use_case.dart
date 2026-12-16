@@ -16,8 +16,8 @@ class GetWeatherUseCase {
 
   final WeatherRepository _repository;
 
-  Future<WeatherReport> call(String city) async {
-    final data = await _repository.getWeather(city);
+  Future<WeatherReport> call(String city, {int? cityId}) async {
+    final data = await _repository.getWeather(city, cityId: cityId);
     final hourly = [...data.hourly]..sort((a, b) => a.date.compareTo(b.date));
     final byDay = <DateTime, List<HourlyForecastEntity>>{};
     for (final item in hourly) {

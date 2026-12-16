@@ -3,9 +3,10 @@ sealed class WeatherEvent {
 }
 
 final class CitySelected extends WeatherEvent {
-  const CitySelected(this.city);
+  const CitySelected(this.city, {this.cityId});
 
   final String city;
+  final int? cityId;
 }
 
 final class RefreshRequested extends WeatherEvent {
