@@ -5,6 +5,7 @@ import '../domain/bloc/weather_bloc.dart';
 import '../domain/bloc/weather_event.dart';
 import '../domain/bloc/weather_state.dart';
 import '../domain/weather_repository.dart';
+import 'day_details_screen.dart';
 import 'widgets/current_weather.dart';
 import 'widgets/daily_forecast.dart';
 import 'widgets/hourly_forecast.dart';
@@ -34,7 +35,7 @@ class WeatherScreen extends StatelessWidget {
                   builder: (context, state) {
                     return ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                      children: [_CityBar(state), _content(state)],
+                      children: [_CityBar(state), _content(context, state)],
                     );
                   },
                 ),
@@ -46,7 +47,7 @@ class WeatherScreen extends StatelessWidget {
     );
   }
 
-  Widget _content(WeatherState state) {
+  Widget _content(BuildContext context, WeatherState state) {
     return switch (state) {
       WeatherInitial(city: '') => const Padding(
         padding: EdgeInsets.fromLTRB(20, 96, 20, 16),
@@ -72,7 +73,27 @@ class WeatherScreen extends StatelessWidget {
           else ...[
             HourlyForecast(report.hourly),
             const SizedBox(height: 14),
-            DailyForecast(report.daily),
+            DailyForecast(
+              report.daily,
+              onDayTap: (day) {
+                final hourly = report.hourly.where((item) {
+                  return item.date.year == day.date.year &&
+                      item.date.month == day.date.month &&
+                      item.date.day == day.date.day;
+                }).toList();
+
+                Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => DayDetailsScreen(
+                      city: report.current.city,
+                      day: day,
+                      hourly: hourly,
+                    ),
+                  ),
+                );
+              },
+            ),
           ],
         ],
       ),
