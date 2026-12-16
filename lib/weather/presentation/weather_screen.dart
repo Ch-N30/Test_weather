@@ -5,7 +5,7 @@ import '../domain/bloc/weather_bloc.dart';
 import '../domain/bloc/weather_event.dart';
 import '../domain/bloc/weather_state.dart';
 import '../domain/weather_repository.dart';
-import 'day_details_screen.dart';
+import 'city_list_screen.dart';
 import 'widgets/current_weather.dart';
 import 'widgets/daily_forecast.dart';
 import 'widgets/hourly_forecast.dart';
@@ -35,7 +35,7 @@ class WeatherScreen extends StatelessWidget {
                   builder: (context, state) {
                     return ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                      children: [_CityBar(state), _content(context, state)],
+                      children: [_CityBar(state), _content(state)],
                     );
                   },
                 ),
@@ -47,7 +47,7 @@ class WeatherScreen extends StatelessWidget {
     );
   }
 
-  Widget _content(BuildContext context, WeatherState state) {
+  Widget _content(WeatherState state) {
     return switch (state) {
       WeatherInitial(city: '') => const Padding(
         padding: EdgeInsets.fromLTRB(20, 96, 20, 16),
@@ -73,27 +73,7 @@ class WeatherScreen extends StatelessWidget {
           else ...[
             HourlyForecast(report.hourly),
             const SizedBox(height: 14),
-            DailyForecast(
-              report.daily,
-              onDayTap: (day) {
-                final hourly = report.hourly.where((item) {
-                  return item.date.year == day.date.year &&
-                      item.date.month == day.date.month &&
-                      item.date.day == day.date.day;
-                }).toList();
-
-                Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => DayDetailsScreen(
-                      city: report.current.city,
-                      day: day,
-                      hourly: hourly,
-                    ),
-                  ),
-                );
-              },
-            ),
+            DailyForecast(report.daily),
           ],
         ],
       ),
@@ -101,75 +81,38 @@ class WeatherScreen extends StatelessWidget {
   }
 }
 
-class _CityBar extends StatefulWidget {
+class _CityBar extends StatelessWidget {
   const _CityBar(this.state);
+
   final WeatherState state;
 
-  @override
-  State<_CityBar> createState() => _CityBarState();
-}
+  Future<void> _selectCity(BuildContext context) async {
+    final city = await Navigator.push<String>(
+      context,
+      MaterialPageRoute<String>(
+        builder: (_) => CityListScreen(selectedCity: state.city),
+      ),
+    );
 
-class _CityBarState extends State<_CityBar> {
-  final _controller = TextEditingController();
-  bool _editing = false;
+    if (!context.mounted || city == null) return;
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _search() {
-    final city = _controller.text.trim();
-    if (city.isEmpty) return;
-    context.read<WeatherBloc>().add(CitySelected(city));
-    setState(() => _editing = false);
+    final bloc = context.read<WeatherBloc>();
+    if (bloc.state.city.toLowerCase() == city.toLowerCase() &&
+        (bloc.state is WeatherLoaded || bloc.state is WeatherLoading)) {
+      return;
+    }
+    bloc.add(CitySelected(city));
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.state;
-    if (_editing || state.city.isEmpty) {
-      return TextField(
-        controller: _controller,
-        autofocus: _editing,
-        textInputAction: TextInputAction.search,
-        textCapitalization: TextCapitalization.words,
-        onSubmitted: (_) => _search(),
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: const Color(0xB3FFFFFF),
-          hintText: 'Введите город',
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(24),
-            borderSide: BorderSide.none,
-          ),
-          prefixIcon: state.city.isEmpty
-              ? const Icon(Icons.location_on_outlined)
-              : IconButton(
-                  tooltip: 'Отменить',
-                  onPressed: () => setState(() => _editing = false),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
-          suffixIcon: IconButton(
-            tooltip: 'Найти город',
-            onPressed: _search,
-            icon: const Icon(Icons.search_rounded),
-          ),
-        ),
-      );
-    }
-
     return Row(
       children: [
         Expanded(
           child: Tooltip(
             message: 'Выбрать город',
             child: InkWell(
-              onTap: () {
-                _controller.clear();
-                setState(() => _editing = true);
-              },
+              onTap: () => _selectCity(context),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Row(
@@ -182,7 +125,7 @@ class _CityBarState extends State<_CityBar> {
                     const SizedBox(width: 5),
                     Flexible(
                       child: Text(
-                        state.city,
+                        state.city.isEmpty ? 'Выбрать город' : state.city,
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
@@ -204,7 +147,7 @@ class _CityBarState extends State<_CityBar> {
         IconButton(
           tooltip: 'Обновить',
           color: const Color(0xFF163E6B),
-          onPressed: state is WeatherLoading
+          onPressed: state is WeatherLoading || state.city.isEmpty
               ? null
               : () => context.read<WeatherBloc>().add(const RefreshRequested()),
           icon: const Icon(Icons.refresh_rounded),
