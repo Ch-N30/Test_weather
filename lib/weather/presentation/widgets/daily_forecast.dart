@@ -7,11 +7,13 @@ import 'forecast_section.dart';
 import 'weather_icon.dart';
 
 class DailyForecast extends StatelessWidget {
-  const DailyForecast(this.days, {super.key});
+  const DailyForecast(this.days, {super.key, this.onDayTap});
   final List<DailyForecastEntity> days;
+  final void Function(DailyForecastEntity)? onDayTap;
 
   @override
   Widget build(BuildContext context) {
+    if (days.isEmpty) return const SizedBox.shrink();
     final low = days.map((d) => d.minTemperature).reduce(min);
     final high = days.map((d) => d.maxTemperature).reduce(max);
     const months = [
@@ -36,72 +38,76 @@ class DailyForecast extends StatelessWidget {
         child: Column(
           children: [
             for (final day in days)
-              Semantics(
-                container: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: Text.rich(
-                          TextSpan(
-                            text: '${weekdays[day.date.weekday - 1]}  ',
+              InkWell(
+                onTap: onDayTap == null ? null : () => onDayTap!(day),
+                child: Semantics(
+                  container: true,
+                  button: onDayTap != null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 4,
+                          child: Text.rich(
+                            TextSpan(
+                              text: '${weekdays[day.date.weekday - 1]}  ',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text:
+                                      '${day.date.day} ${months[day.date.month - 1]}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: secondaryText,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        WeatherIcon(
+                          day.icon,
+                          size: 28,
+                          description: day.description,
+                        ),
+                        SizedBox(
+                          width: MediaQuery.textScalerOf(context).scale(38),
+                          child: Text(
+                            '${day.minTemperature.round()}°',
+                            textAlign: TextAlign.end,
+                            semanticsLabel:
+                                'Минимум ${day.minTemperature.round()}°',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: secondaryText,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 3,
+                          child: _TemperatureRange(day, low, high),
+                        ),
+                        SizedBox(
+                          width: MediaQuery.textScalerOf(context).scale(38),
+                          child: Text(
+                            '${day.maxTemperature.round()}°',
+                            textAlign: TextAlign.start,
+                            semanticsLabel:
+                                'Максимум ${day.maxTemperature.round()}°',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
-                            children: [
-                              TextSpan(
-                                text:
-                                    '${day.date.day} ${months[day.date.month - 1]}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: secondaryText,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
-                      ),
-                      WeatherIcon(
-                        day.icon,
-                        size: 28,
-                        description: day.description,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.textScalerOf(context).scale(38),
-                        child: Text(
-                          '${day.minTemperature.round()}°',
-                          textAlign: TextAlign.end,
-                          semanticsLabel:
-                              'Минимум ${day.minTemperature.round()}°',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: secondaryText,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: _TemperatureRange(day, low, high),
-                      ),
-                      SizedBox(
-                        width: MediaQuery.textScalerOf(context).scale(38),
-                        child: Text(
-                          '${day.maxTemperature.round()}°',
-                          textAlign: TextAlign.start,
-                          semanticsLabel:
-                              'Максимум ${day.maxTemperature.round()}°',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
