@@ -45,6 +45,13 @@ class _CityListScreenState extends State<CityListScreen> {
     });
   }
 
+  void _removeCity(CityEntity city) {
+    setState(() {
+      _cities.removeWhere((item) => item.id == city.id);
+      _favoriteIds.remove(city.id);
+    });
+  }
+
   void _openWeather(CityEntity city) {
     Navigator.push<void>(
       context,
@@ -121,30 +128,45 @@ class _CityListScreenState extends State<CityListScreen> {
   Widget _cityTile(CityEntity city) {
     final isFavorite = _favoriteIds.contains(city.id);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: const Icon(Icons.location_on_outlined),
-        title: Text(city.name),
-        subtitle: city.country.isEmpty ? null : Text(city.country),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${city.temperature.round()}°',
-              style: const TextStyle(fontSize: 24),
-            ),
-            IconButton(
-              tooltip: isFavorite ? 'Убрать из избранного' : 'В избранное',
-              icon: Icon(
-                isFavorite ? Icons.star : Icons.star_border,
-                color: isFavorite ? Colors.amber : null,
-              ),
-              onPressed: () => _toggleFavorite(city),
-            ),
-          ],
+    return Dismissible(
+      key: ValueKey(city.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => _removeCity(city),
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsetsDirectional.only(end: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        decoration: BoxDecoration(
+          color: Colors.red,
+          borderRadius: BorderRadius.circular(12),
         ),
-        onTap: () => _openWeather(city),
+        child: const Icon(Icons.delete_outline, color: Colors.white),
+      ),
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 8),
+        child: ListTile(
+          leading: const Icon(Icons.location_on_outlined),
+          title: Text(city.name),
+          subtitle: city.country.isEmpty ? null : Text(city.country),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${city.temperature.round()}°',
+                style: const TextStyle(fontSize: 24),
+              ),
+              IconButton(
+                tooltip: isFavorite ? 'Убрать из избранного' : 'В избранное',
+                icon: Icon(
+                  isFavorite ? Icons.star : Icons.star_border,
+                  color: isFavorite ? Colors.amber : null,
+                ),
+                onPressed: () => _toggleFavorite(city),
+              ),
+            ],
+          ),
+          onTap: () => _openWeather(city),
+        ),
       ),
     );
   }
