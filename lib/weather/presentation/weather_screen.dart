@@ -96,7 +96,12 @@ class _CityBar extends StatelessWidget {
 
     if (!context.mounted || city == null) return;
 
-    context.read<WeatherBloc>().add(CitySelected(city));
+    final bloc = context.read<WeatherBloc>();
+    if (bloc.state.city.toLowerCase() == city.toLowerCase() &&
+        (bloc.state is WeatherLoaded || bloc.state is WeatherLoading)) {
+      return;
+    }
+    bloc.add(CitySelected(city));
   }
 
   @override
