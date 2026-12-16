@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../domain/entities/city_entity.dart';
 import '../domain/weather_repository.dart';
 import 'weather_mapper.dart';
 import 'weather_service.dart';
@@ -10,8 +11,8 @@ class WeatherRepositoryImpl implements WeatherRepository {
   final WeatherService _service;
 
   @override
-  Future<WeatherData> getWeather(String city) async {
-    try {
+  Future<WeatherData> getWeather(String city) {
+    return _request<WeatherData>(() async {
       final weather = await _service.getWeather(city);
       final forecast = await _service.getForecast(city);
       return (
@@ -20,6 +21,20 @@ class WeatherRepositoryImpl implements WeatherRepository {
             .map((item) => WeatherMapper.hourly(item, weather.timezone))
             .toList(),
       );
+    });
+  }
+
+  @override
+  Future<List<CityEntity>> findCities(String query) {
+    return _request<List<CityEntity>>(() async {
+      final cities = await _service.findCities(query);
+      return cities.map(WeatherMapper.city).toList();
+    });
+  }
+
+  Future<T> _request<T>(Future<T> Function() request) async {
+    try {
+      return await request();
     } on FormatException {
       throw WeatherFailure.invalidData;
     } on DioException catch (error) {

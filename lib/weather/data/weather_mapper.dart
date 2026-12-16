@@ -1,9 +1,18 @@
+import '../domain/entities/city_entity.dart';
 import '../domain/entities/hourly_forecast_entity.dart';
 import '../domain/entities/weather_entity.dart';
+import 'dto/city_dto.dart';
 import 'dto/forecast_dto.dart';
 import 'dto/weather_dto.dart';
 
 class WeatherMapper {
+  static CityEntity city(CityDto dto) => CityEntity(
+    id: dto.id,
+    name: dto.name,
+    country: dto.country,
+    temperature: dto.temperature,
+  );
+
   static WeatherEntity current(String city, WeatherDto dto) => WeatherEntity(
     city: city,
     temperature: dto.temperature,
