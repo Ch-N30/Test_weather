@@ -1,101 +1,95 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CityListScreen extends StatefulWidget {
-  const CityListScreen({super.key, required this.selectedCity});
+import '../domain/bloc/weather_bloc.dart';
+import '../domain/bloc/weather_event.dart';
+import '../domain/entities/city_entity.dart';
+import '../domain/find_cities_use_case.dart';
+import '../domain/get_weather_use_case.dart';
+import 'weather_screen.dart';
+import 'widgets/city_search_field.dart';
 
-  final String selectedCity;
+class CityListScreen extends StatefulWidget {
+  const CityListScreen({
+    super.key,
+    required this.findCities,
+    required this.getWeather,
+    this.initialQuery = '',
+  });
+
+  final FindCitiesUseCase findCities;
+  final GetWeatherUseCase getWeather;
+  final String initialQuery;
 
   @override
   State<CityListScreen> createState() => _CityListScreenState();
 }
 
 class _CityListScreenState extends State<CityListScreen> {
-  static const _cities = [
-    'Moscow',
-    'Saint Petersburg',
-    'Krasnodar',
-    'Kazan',
-    'Sochi',
-    'Yekaterinburg',
-    'Novosibirsk',
-    'Rostov-on-Don',
-    'Nizhny Novgorod',
-    'Vladivostok',
-  ];
+  final List<CityEntity> _cities = [];
 
-  String _query = '';
+  void _addCity(CityEntity city) {
+    if (_cities.any((item) => item.id == city.id)) return;
 
-  void _selectCity(String city) {
-    final value = city.trim();
-    if (value.isEmpty) return;
+    setState(() => _cities.add(city));
+  }
 
-    Navigator.pop(context, value);
+  void _openWeather(CityEntity city) {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) => WeatherBloc(
+            widget.getWeather,
+            city.name,
+            cityId: city.id,
+          )..add(const RefreshRequested()),
+          child: const WeatherScreen(),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cities = [..._cities];
-    final selected = widget.selectedCity;
-    if (selected.isNotEmpty &&
-        !cities.any((city) => city.toLowerCase() == selected.toLowerCase())) {
-      cities.insert(0, selected);
-    }
-
-    final query = _query.trim().toLowerCase();
-    final filteredCities = cities
-        .where((city) => city.toLowerCase().contains(query))
-        .toList();
-
     return Scaffold(
       backgroundColor: const Color(0xFFEDF4FB),
-      appBar: AppBar(
-        title: const Text('Выбор города'),
-      ),
+      appBar: AppBar(title: const Text('Города')),
       body: SafeArea(
-        child: Column(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                textInputAction: TextInputAction.search,
-                onChanged: (value) => setState(() => _query = value),
-                onSubmitted: _selectCity,
-                decoration: const InputDecoration(
-                  hintText: 'Введите название города',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                ),
-              ),
+            CitySearchField(
+              findCities: widget.findCities,
+              addedCityIds: _cities.map((city) => city.id).toSet(),
+              onSelected: _addCity,
+              initialQuery: widget.initialQuery,
             ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: filteredCities.length,
-                itemBuilder: (context, index) {
-                  final city = filteredCities[index];
-                  final isSelected =
-                      city.toLowerCase() == selected.toLowerCase();
-
-                  return ListTile(
-                    leading: const Icon(Icons.location_on_outlined),
-                    title: Text(city),
-                    selected: isSelected,
-                    trailing: isSelected ? const Icon(Icons.check) : null,
-                    onTap: () => _selectCity(city),
-                  );
-                },
-              ),
-            ),
-            if (query.isNotEmpty &&
-                !cities.any((city) => city.toLowerCase() == query))
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton(
-                  onPressed: () => _selectCity(_query),
-                  child: Text('Выбрать «${_query.trim()}»'),
-                ),
-              ),
+            const SizedBox(height: 24),
+            if (_cities.isEmpty)
+              const Center(
+                child: Text('Найдите город и добавьте его в список'),
+              )
+            else
+              for (final city in _cities) _cityTile(city),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _cityTile(CityEntity city) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: const Icon(Icons.location_on_outlined),
+        title: Text(city.name),
+        subtitle: city.country.isEmpty ? null : Text(city.country),
+        trailing: Text(
+          '${city.temperature.round()}°',
+          style: const TextStyle(fontSize: 24),
+        ),
+        onTap: () => _openWeather(city),
       ),
     );
   }

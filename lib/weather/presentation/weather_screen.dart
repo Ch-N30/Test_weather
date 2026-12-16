@@ -5,7 +5,6 @@ import '../domain/bloc/weather_bloc.dart';
 import '../domain/bloc/weather_event.dart';
 import '../domain/bloc/weather_state.dart';
 import '../domain/weather_repository.dart';
-import 'city_list_screen.dart';
 import 'widgets/current_weather.dart';
 import 'widgets/daily_forecast.dart';
 import 'widgets/hourly_forecast.dart';
@@ -16,6 +15,12 @@ class WeatherScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.pop(context),
+        tooltip: 'Назад',
+        child: const Icon(Icons.arrow_back),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -34,7 +39,7 @@ class WeatherScreen extends StatelessWidget {
                 child: BlocBuilder<WeatherBloc, WeatherState>(
                   builder: (context, state) {
                     return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                       children: [_CityBar(state), _content(state)],
                     );
                   },
@@ -86,68 +91,29 @@ class _CityBar extends StatelessWidget {
 
   final WeatherState state;
 
-  Future<void> _selectCity(BuildContext context) async {
-    final city = await Navigator.push<String>(
-      context,
-      MaterialPageRoute<String>(
-        builder: (_) => CityListScreen(selectedCity: state.city),
-      ),
-    );
-
-    if (!context.mounted || city == null) return;
-
-    final bloc = context.read<WeatherBloc>();
-    if (bloc.state.city.toLowerCase() == city.toLowerCase() &&
-        (bloc.state is WeatherLoaded || bloc.state is WeatherLoading)) {
-      return;
-    }
-    bloc.add(CitySelected(city));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
+        const Icon(
+          Icons.location_on_rounded,
+          size: 22,
+          color: Color(0xFF164A80),
+        ),
+        const SizedBox(width: 5),
         Expanded(
-          child: Tooltip(
-            message: 'Выбрать город',
-            child: InkWell(
-              onTap: () => _selectCity(context),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_rounded,
-                      size: 22,
-                      color: Color(0xFF164A80),
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        state.city.isEmpty ? 'Выбрать город' : state.city,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.search_rounded,
-                      size: 21,
-                      color: Color(0xFF164A80),
-                    ),
-                  ],
-                ),
-              ),
+          child: Text(
+            state.city,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
         IconButton(
           tooltip: 'Обновить',
           color: const Color(0xFF163E6B),
-          onPressed: state is WeatherLoading || state.city.isEmpty
+          onPressed: state is WeatherLoading
               ? null
               : () => context.read<WeatherBloc>().add(const RefreshRequested()),
           icon: const Icon(Icons.refresh_rounded),
