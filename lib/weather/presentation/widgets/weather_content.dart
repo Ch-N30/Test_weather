@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../bloc/weather_state.dart';
+import '../../domain/bloc/weather_state.dart';
 import 'current_weather.dart';
 import 'daily_forecast.dart';
 import 'hourly_forecast.dart';

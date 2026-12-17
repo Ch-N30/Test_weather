@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'bloc/weather_bloc.dart';
-import 'bloc/weather_state.dart';
+import '../domain/bloc/weather_bloc.dart';
+import '../domain/bloc/weather_state.dart';
 import 'widgets/weather_city_bar.dart';
 import 'widgets/weather_content.dart';
 

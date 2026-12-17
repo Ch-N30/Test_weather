@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/bloc/city_list_state.dart';
 import '../../domain/entities/city_entity.dart';
-import '../bloc/city_list_state.dart';
 import 'city_section_title.dart';
 import 'city_tile.dart';
 

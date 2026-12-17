@@ -4,17 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cities/data/city_repository_impl.dart';
 import 'cities/data/city_service.dart';
+import 'cities/domain/bloc/city_list_bloc.dart';
+import 'cities/domain/bloc/city_search_bloc.dart';
 import 'cities/domain/entities/city_entity.dart';
 import 'cities/domain/find_cities_use_case.dart';
-import 'cities/presentation/bloc/city_list_bloc.dart';
 import 'cities/presentation/city_list_screen.dart';
 import 'core/api_constants.dart';
 import 'core/network_service.dart';
 import 'weather/data/weather_repository_impl.dart';
 import 'weather/data/weather_service.dart';
+import 'weather/domain/bloc/weather_bloc.dart';
+import 'weather/domain/bloc/weather_event.dart';
 import 'weather/domain/get_weather_use_case.dart';
-import 'weather/presentation/bloc/weather_bloc.dart';
-import 'weather/presentation/bloc/weather_event.dart';
 import 'weather/presentation/weather_screen.dart';
 
 void main() {
@@ -66,8 +67,13 @@ class WeatherApp extends StatelessWidget {
       title: 'Погода',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF2467B4)),
-      home: BlocProvider(
-        create: (_) => CityListBloc(findCities, initialQuery: initialCity),
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => CityListBloc()),
+          BlocProvider(
+            create: (_) => CitySearchBloc(findCities, initialQuery: initialCity),
+          ),
+        ],
         child: CityListScreen(onCitySelected: _openWeather),
       ),
     );

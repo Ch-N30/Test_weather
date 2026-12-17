@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/weather_failure.dart';
-import '../bloc/weather_bloc.dart';
-import '../bloc/weather_event.dart';
+import '../../domain/bloc/weather_bloc.dart';
+import '../../domain/bloc/weather_event.dart';
 
 class WeatherErrorView extends StatelessWidget {
   const WeatherErrorView(this.failure, {super.key});

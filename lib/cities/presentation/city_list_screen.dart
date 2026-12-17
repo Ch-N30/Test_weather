@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/bloc/city_list_bloc.dart';
+import '../domain/bloc/city_list_event.dart';
+import '../domain/bloc/city_list_state.dart';
 import '../domain/entities/city_entity.dart';
-import 'bloc/city_list_bloc.dart';
-import 'bloc/city_list_event.dart';
-import 'bloc/city_list_state.dart';
 import 'widgets/city_list_content.dart';
 import 'widgets/city_search_field.dart';
 
@@ -25,9 +25,6 @@ class CityListScreen extends StatelessWidget {
             const CitySearchField(),
             const SizedBox(height: 24),
             BlocBuilder<CityListBloc, CityListState>(
-              buildWhen: (previous, current) =>
-                  previous.cities != current.cities ||
-                  previous.favoriteIds != current.favoriteIds,
               builder: (context, state) {
                 final bloc = context.read<CityListBloc>();
 
