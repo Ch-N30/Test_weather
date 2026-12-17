@@ -6,6 +6,7 @@ import 'cities/data/city_repository_impl.dart';
 import 'cities/data/city_service.dart';
 import 'cities/domain/entities/city_entity.dart';
 import 'cities/domain/find_cities_use_case.dart';
+import 'cities/presentation/bloc/city_list_bloc.dart';
 import 'cities/presentation/city_list_screen.dart';
 import 'core/api_constants.dart';
 import 'core/network_service.dart';
@@ -65,10 +66,9 @@ class WeatherApp extends StatelessWidget {
       title: 'Погода',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF2467B4)),
-      home: CityListScreen(
-        findCities: findCities,
-        onCitySelected: _openWeather,
-        initialQuery: initialCity,
+      home: BlocProvider(
+        create: (_) => CityListBloc(findCities, initialQuery: initialCity),
+        child: CityListScreen(onCitySelected: _openWeather),
       ),
     );
   }
