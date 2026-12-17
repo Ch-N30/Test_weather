@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/city_entity.dart';
 import '../../domain/find_cities_use_case.dart';
-import '../../domain/weather_repository.dart';
+import '../../../core/weather_failure.dart';
 
 class CitySearchField extends StatefulWidget {
   const CitySearchField({

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../api_constants.dart';
+import '../../../core/api_constants.dart';
 
 class WeatherIcon extends StatelessWidget {
   const WeatherIcon(

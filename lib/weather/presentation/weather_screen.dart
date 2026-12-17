@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/bloc/weather_bloc.dart';
-import '../domain/bloc/weather_event.dart';
-import '../domain/bloc/weather_state.dart';
-import '../domain/weather_repository.dart';
+import 'bloc/weather_bloc.dart';
+import 'bloc/weather_event.dart';
+import 'bloc/weather_state.dart';
+import '../../core/weather_failure.dart';
 import 'widgets/current_weather.dart';
 import 'widgets/daily_forecast.dart';
 import 'widgets/hourly_forecast.dart';

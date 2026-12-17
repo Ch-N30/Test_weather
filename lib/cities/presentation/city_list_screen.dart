@@ -1,24 +1,19 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/bloc/weather_bloc.dart';
-import '../domain/bloc/weather_event.dart';
 import '../domain/entities/city_entity.dart';
 import '../domain/find_cities_use_case.dart';
-import '../domain/get_weather_use_case.dart';
-import 'weather_screen.dart';
 import 'widgets/city_search_field.dart';
 
 class CityListScreen extends StatefulWidget {
   const CityListScreen({
     super.key,
     required this.findCities,
-    required this.getWeather,
+    required this.onCitySelected,
     this.initialQuery = '',
   });
 
   final FindCitiesUseCase findCities;
-  final GetWeatherUseCase getWeather;
+  final void Function(BuildContext, CityEntity) onCitySelected;
   final String initialQuery;
 
   @override
@@ -53,19 +48,7 @@ class _CityListScreenState extends State<CityListScreen> {
   }
 
   void _openWeather(CityEntity city) {
-    Navigator.push<void>(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider(
-          create: (_) => WeatherBloc(
-            widget.getWeather,
-            city.name,
-            cityId: city.id,
-          )..add(const RefreshRequested()),
-          child: const WeatherScreen(),
-        ),
-      ),
-    );
+    widget.onCitySelected(context, city);
   }
 
   @override

@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 
-import '../get_weather_use_case.dart';
-import '../weather_repository.dart';
+import '../../domain/get_weather_use_case.dart';
+import '../../../core/weather_failure.dart';
 import 'weather_event.dart';
 import 'weather_state.dart';
 
