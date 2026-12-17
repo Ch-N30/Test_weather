@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:weather_app/cities/domain/city_repository.dart';
 import 'package:weather_app/cities/domain/entities/city_entity.dart';
+import 'package:weather_app/cities/domain/entities/city_list_entity.dart';
 import 'package:weather_app/cities/domain/find_cities_use_case.dart';
 import 'package:weather_app/cities/presentation/widgets/city_search_result_tile.dart';
 import 'package:weather_app/cities/presentation/widgets/city_tile.dart';
@@ -123,6 +124,15 @@ Future<_Cities> _openScreen(
 class _Cities implements CityRepository {
   final queries = <String>[];
   final pending = <Completer<List<CityEntity>>>[];
+
+  @override
+  Future<CityListEntity> loadCities() async => const CityListEntity();
+
+  @override
+  Future<void> saveCities(CityListEntity data) async {}
+
+  @override
+  Future<double> getTemperature(int cityId) => throw UnimplementedError();
 
   @override
   Future<List<CityEntity>> findCities(String query) {

@@ -3,22 +3,32 @@ import '../../core/network_service.dart';
 import 'dto/city_dto.dart';
 
 class CityService {
-  CityService(this._network, {String apiKey = ApiConstants.apiKey})
-      : _apiKey = apiKey;
+  CityService(this._network, {this._apiKey = ApiConstants.apiKey});
 
   final NetworkService _network;
   final String _apiKey;
 
+  Map<String, String> get _parameters => {
+    'appid': _apiKey,
+    'units': ApiConstants.units,
+    'lang': ApiConstants.language,
+  };
+
+  Future<double> getTemperature(int cityId) async {
+    final json = await _network.get(
+      ApiConstants.weather,
+      queryParameters: {..._parameters, 'id': cityId.toString()},
+    );
+    if (json case {'main': {'temp': num value}}) {
+      if (value.isFinite) return value.toDouble();
+    }
+    throw const FormatException('Некорректная температура города');
+  }
+
   Future<List<CityDto>> findCities(String query) async {
     final json = await _network.get(
       ApiConstants.find,
-      queryParameters: {
-        'q': query,
-        'appid': _apiKey,
-        'units': ApiConstants.units,
-        'lang': ApiConstants.language,
-        'type': 'like',
-      },
+      queryParameters: {..._parameters, 'q': query, 'type': 'like'},
     );
 
     final list = json['list'];

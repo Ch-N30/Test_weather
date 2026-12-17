@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cities/data/city_local_storage.dart';
 import 'cities/data/city_repository_impl.dart';
 import 'cities/data/city_service.dart';
 import 'cities/domain/bloc/city_list_bloc.dart';
@@ -18,10 +20,18 @@ import 'weather/domain/bloc/weather_event.dart';
 import 'weather/domain/get_weather_use_case.dart';
 import 'weather/presentation/weather_screen.dart';
 
-void main() {
+void main() => runWeatherApp();
+
+void runWeatherApp({String apiKey = ApiConstants.apiKey}) {
+  WidgetsFlutterBinding.ensureInitialized();
   final network = NetworkService(Dio(), baseUrl: ApiConstants.baseUrl);
-  final cityRepository = CityRepositoryImpl(CityService(network));
-  final weatherRepository = WeatherRepositoryImpl(WeatherService(network));
+  final cityRepository = CityRepositoryImpl(
+    CityService(network, apiKey: apiKey),
+    CityLocalStorage(SharedPreferencesAsync()),
+  );
+  final weatherRepository = WeatherRepositoryImpl(
+    WeatherService(network, apiKey: apiKey),
+  );
 
   runApp(
     WeatherApp(
@@ -50,11 +60,9 @@ class WeatherApp extends StatelessWidget {
       context,
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => WeatherBloc(
-            getWeather,
-            city.name,
-            cityId: city.id,
-          )..add(const RefreshRequested()),
+          create: (_) =>
+              WeatherBloc(getWeather, city.name, cityId: city.id)
+                ..add(const RefreshRequested()),
           child: const WeatherScreen(),
         ),
       ),
@@ -71,7 +79,8 @@ class WeatherApp extends StatelessWidget {
         providers: [
           BlocProvider(create: (_) => CityListBloc()),
           BlocProvider(
-            create: (_) => CitySearchBloc(findCities, initialQuery: initialCity),
+            create: (_) =>
+                CitySearchBloc(findCities, initialQuery: initialCity),
           ),
         ],
         child: CityListScreen(onCitySelected: _openWeather),
