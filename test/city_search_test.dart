@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:weather_app/cities/domain/city_repository.dart';
 import 'package:weather_app/cities/domain/entities/city_entity.dart';
 import 'package:weather_app/cities/domain/entities/city_list_entity.dart';
-import 'package:weather_app/cities/domain/find_cities_use_case.dart';
 import 'package:weather_app/cities/presentation/widgets/city_search_result_tile.dart';
 import 'package:weather_app/cities/presentation/widgets/city_tile.dart';
 import 'package:weather_app/core/weather_failure.dart';
@@ -113,11 +112,12 @@ Future<_Cities> _openScreen(
   final cities = _Cities();
   await tester.pumpWidget(
     WeatherApp(
-      findCities: FindCitiesUseCase(cities),
+      cityRepository: cities,
       getWeather: GetWeatherUseCase(_Weather()),
       initialCity: initialCity,
     ),
   );
+  await tester.pump();
   return cities;
 }
 

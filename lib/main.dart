@@ -7,9 +7,14 @@ import 'cities/data/city_local_storage.dart';
 import 'cities/data/city_repository_impl.dart';
 import 'cities/data/city_service.dart';
 import 'cities/domain/bloc/city_list_bloc.dart';
+import 'cities/domain/bloc/city_list_event.dart';
 import 'cities/domain/bloc/city_search_bloc.dart';
+import 'cities/domain/city_repository.dart';
 import 'cities/domain/entities/city_entity.dart';
 import 'cities/domain/find_cities_use_case.dart';
+import 'cities/domain/get_city_temperature_use_case.dart';
+import 'cities/domain/load_cities_use_case.dart';
+import 'cities/domain/save_cities_use_case.dart';
 import 'cities/presentation/city_list_screen.dart';
 import 'core/api_constants.dart';
 import 'core/network_service.dart';
@@ -35,7 +40,7 @@ void runWeatherApp({String apiKey = ApiConstants.apiKey}) {
 
   runApp(
     WeatherApp(
-      findCities: FindCitiesUseCase(cityRepository),
+      cityRepository: cityRepository,
       getWeather: GetWeatherUseCase(weatherRepository),
       initialCity: const String.fromEnvironment('OPENWEATHER_CITY').trim(),
     ),
@@ -45,12 +50,12 @@ void runWeatherApp({String apiKey = ApiConstants.apiKey}) {
 class WeatherApp extends StatelessWidget {
   const WeatherApp({
     super.key,
-    required this.findCities,
+    required this.cityRepository,
     required this.getWeather,
     this.initialCity = '',
   });
 
-  final FindCitiesUseCase findCities;
+  final CityRepository cityRepository;
   final GetWeatherUseCase getWeather;
   final String initialCity;
 
@@ -77,10 +82,22 @@ class WeatherApp extends StatelessWidget {
       theme: ThemeData(colorSchemeSeed: const Color(0xFF2467B4)),
       home: MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => CityListBloc()),
           BlocProvider(
-            create: (_) =>
-                CitySearchBloc(findCities, initialQuery: initialCity),
+            create: (_) => CityListBloc(
+              LoadCitiesUseCase(cityRepository),
+              SaveCitiesUseCase(cityRepository),
+              GetCityTemperatureUseCase(cityRepository),
+            )..add(const CityListRequested()),
+          ),
+          BlocProvider(
+            create: (context) {
+              // Поле поиска появляется после восстановления списка.
+              final cities = context.read<CityListBloc>().state.cities;
+              return CitySearchBloc(
+                FindCitiesUseCase(cityRepository),
+                initialQuery: cities.isEmpty ? initialCity : '',
+              );
+            },
           ),
         ],
         child: CityListScreen(onCitySelected: _openWeather),

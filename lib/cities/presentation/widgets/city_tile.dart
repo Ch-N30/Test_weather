@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/city_entity.dart';
+import 'city_temperature.dart';
 
 class CityTile extends StatelessWidget {
   const CityTile({
@@ -43,10 +44,7 @@ class CityTile extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '${city.temperature.round()}°',
-                style: const TextStyle(fontSize: 24),
-              ),
+              CityTemperature(city),
               IconButton(
                 tooltip: isFavorite ? 'Убрать из избранного' : 'В избранное',
                 icon: Icon(

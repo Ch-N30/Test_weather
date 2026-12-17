@@ -4,6 +4,18 @@ sealed class CityListEvent {
   const CityListEvent();
 }
 
+final class CityListRequested extends CityListEvent {
+  const CityListRequested();
+}
+
+final class CityTemperaturesRequested extends CityListEvent {
+  const CityTemperaturesRequested();
+}
+
+final class CityListSaveRetried extends CityListEvent {
+  const CityListSaveRetried();
+}
+
 final class CityAdded extends CityListEvent {
   const CityAdded(this.city);
 
