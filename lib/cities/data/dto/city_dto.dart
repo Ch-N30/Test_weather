@@ -20,6 +20,7 @@ class CityDto {
     final country = sys is Map ? sys['country'] : null;
 
     if (id is! int ||
+        id <= 0 ||
         name is! String ||
         name.trim().isEmpty ||
         temp is! num ||

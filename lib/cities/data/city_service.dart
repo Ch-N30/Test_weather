@@ -14,6 +14,18 @@ class CityService {
     'lang': ApiConstants.language,
   };
 
+  Future<CityDto> cityAt(double latitude, double longitude) async {
+    final json = await _network.get(
+      ApiConstants.weather,
+      queryParameters: {
+        ..._parameters,
+        'lat': latitude.toStringAsFixed(2),
+        'lon': longitude.toStringAsFixed(2),
+      },
+    );
+    return CityDto.fromJson(json);
+  }
+
   Future<double> getTemperature(int cityId) async {
     final json = await _network.get(
       ApiConstants.weather,

@@ -37,6 +37,12 @@ class _CitySearchFieldState extends State<CitySearchField> {
     context.read<CitySearchBloc>().add(CitySearchChanged(value));
   }
 
+  void _locate() {
+    FocusScope.of(context).unfocus();
+    _controller.clear();
+    context.read<CitySearchBloc>().add(const NearbyCityRequested());
+  }
+
   void _clear() {
     _controller.clear();
     _onChanged('');
@@ -65,8 +71,12 @@ class _CitySearchFieldState extends State<CitySearchField> {
               decoration: InputDecoration(
                 hintText: 'Найти город',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: state.query.isEmpty
-                    ? null
+                suffixIcon: state.query.isEmpty && !state.byLocation
+                    ? IconButton(
+                        tooltip: 'Найти город по геолокации',
+                        onPressed: _locate,
+                        icon: const Icon(Icons.my_location),
+                      )
                     : IconButton(
                         tooltip: 'Очистить поиск',
                         onPressed: _clear,
@@ -77,7 +87,7 @@ class _CitySearchFieldState extends State<CitySearchField> {
                 fillColor: Colors.white,
               ),
             ),
-            if (state.query.isNotEmpty)
+            if (state.query.isNotEmpty || state.byLocation)
               CitySearchSuggestions(
                 search: state,
                 addedCityIds: addedCityIds,

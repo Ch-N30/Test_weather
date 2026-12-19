@@ -63,6 +63,24 @@ void main() {
     },
   );
 
+  test(
+    'Выбор из кэша сохраняет город сразу и затем обновляет температуру',
+    () async {
+      final cities = _Cities();
+      final bloc = cities.open();
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(CityAdded(_first.withTemperature(-5, isCached: true)));
+      await Future<void>.delayed(Duration.zero);
+      expect(cities.stored.cities.single.temperature, -5);
+      expect(bloc.state.cities.single.isCached, isTrue);
+      cities.pending[1]!.complete(7);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.cities.single.isCached, isFalse);
+      await bloc.close();
+      expect(cities.stored.cities.single.temperature, 7);
+    },
+  );
+
   test('Поздний ответ не заменяет заново добавленный город', () async {
     final cities = _Cities()..stored = const CityListEntity(cities: [_first]);
     final bloc = cities.open();
@@ -181,6 +199,9 @@ Future<void> _show(
 class _Weather extends Fake implements WeatherRepository {}
 
 class _Cities implements CityRepository {
+  @override
+  Future<CityEntity> findNearbyCity() => throw UnimplementedError();
+
   CityListEntity stored = const CityListEntity();
   final pending = <int, Completer<double>>{};
   bool failRead = false;

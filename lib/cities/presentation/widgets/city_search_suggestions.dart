@@ -19,7 +19,7 @@ class CitySearchSuggestions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? message;
-    if (search.query.length < 2) {
+    if (!search.byLocation && search.query.length < 2) {
       message = 'Введите минимум 2 символа';
     } else if (search.isLoading) {
       message = null;
@@ -40,27 +40,27 @@ class CitySearchSuggestions extends StatelessWidget {
               child: Center(child: Text(message)),
             )
           : search.isLoading
-              ? const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              : ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 240),
-                  child: ListView.builder(
-                    primary: false,
-                    shrinkWrap: true,
-                    itemCount: search.results.length,
-                    itemBuilder: (context, index) {
-                      final city = search.results[index];
+          ? const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: ListView.builder(
+                primary: false,
+                shrinkWrap: true,
+                itemCount: search.results.length,
+                itemBuilder: (context, index) {
+                  final city = search.results[index];
 
-                      return CitySearchResultTile(
-                        city: city,
-                        isAdded: addedCityIds.contains(city.id),
-                        onTap: () => onSelected(city),
-                      );
-                    },
-                  ),
-                ),
+                  return CitySearchResultTile(
+                    city: city,
+                    isAdded: addedCityIds.contains(city.id),
+                    onTap: () => onSelected(city),
+                  );
+                },
+              ),
+            ),
     );
   }
 }

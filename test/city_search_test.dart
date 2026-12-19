@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:weather_app/cities/domain/city_repository.dart';
+import 'package:weather_app/cities/domain/location_failure.dart';
 import 'package:weather_app/cities/domain/entities/city_entity.dart';
 import 'package:weather_app/cities/domain/entities/city_list_entity.dart';
 import 'package:weather_app/cities/presentation/widgets/city_search_result_tile.dart';
@@ -97,6 +98,62 @@ void main() {
     expect(cities.queries, ['Томск', 'Омск', 'Томск']);
   });
 
+  final locate = find.byTooltip('Найти город по геолокации');
+
+  testWidgets('Геолокация только по кнопке, добавление только после выбора', (
+    tester,
+  ) async {
+    final cities = await _openScreen(tester);
+    expect(cities.locationRequests, 0);
+    await tester.tap(locate);
+    await tester.pump();
+    expect(cities.locationRequests, 1);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    cities.nearby.complete(_city);
+    await tester.pumpAndSettle();
+    expect(find.byType(CityTile), findsNothing);
+    await tester.tap(find.byType(CitySearchResultTile));
+    await tester.pumpAndSettle();
+    expect(find.byType(CityTile), findsOneWidget);
+    expect(locate, findsOneWidget);
+    expect(cities.queries, isEmpty);
+  });
+
+  testWidgets('Отказ в геолокации оставляет ручной поиск и пометку кэша', (
+    tester,
+  ) async {
+    final cities = await _openScreen(tester);
+    await tester.tap(locate);
+    await tester.pump();
+    cities.nearby.completeError(LocationFailure.denied);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Нет доступа'), findsOneWidget);
+    await tester.enterText(field, 'Том');
+    await tester.pump(_delay);
+    cities.pending.single.complete([_city.withTemperature(2, isCached: true)]);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Нет доступа'), findsNothing);
+    expect(find.text('2°'), findsOneWidget);
+    expect(find.byIcon(Icons.schedule_rounded), findsOneWidget);
+    expect(cities.locationRequests, 1);
+  });
+
+  testWidgets('Ответ геолокации не вытесняет новый ручной запрос', (
+    tester,
+  ) async {
+    final cities = await _openScreen(tester);
+    await tester.tap(locate);
+    await tester.pump();
+    await tester.enterText(field, 'Омск');
+    await tester.pump(_delay);
+    cities.pending.single.complete([]);
+    await tester.pumpAndSettle();
+    cities.nearby.complete(_city);
+    await tester.pumpAndSettle();
+    expect(find.text('Города не найдены'), findsOneWidget);
+    expect(find.text('Томск'), findsNothing);
+  });
+
   testWidgets('При закрытии экрана таймер поиска отменяется', (tester) async {
     final cities = await _openScreen(tester, initialCity: 'Томск');
     await tester.pumpWidget(const SizedBox.shrink());
@@ -122,6 +179,15 @@ Future<_Cities> _openScreen(
 }
 
 class _Cities implements CityRepository {
+  final nearby = Completer<CityEntity>();
+  int locationRequests = 0;
+
+  @override
+  Future<CityEntity> findNearbyCity() {
+    locationRequests++;
+    return nearby.future;
+  }
+
   final queries = <String>[];
   final pending = <Completer<List<CityEntity>>>[];
 

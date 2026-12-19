@@ -57,7 +57,11 @@ class CityListBloc extends Bloc<CityListEvent, CityListState> {
     emit(
       state.copyWith(cities: List.unmodifiable([...state.cities, event.city])),
     );
-    await _save(emit);
+    if (event.city.isCached) {
+      await Future.wait([_save(emit), _refreshCity(event.city, emit)]);
+    } else {
+      await _save(emit);
+    }
   }
 
   Future<void> _onFavoriteToggled(

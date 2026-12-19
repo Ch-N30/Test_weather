@@ -8,6 +8,10 @@ final class CitySearchChanged extends CitySearchEvent {
   final String query;
 }
 
+final class NearbyCityRequested extends CitySearchEvent {
+  const NearbyCityRequested();
+}
+
 // Внутреннее событие, которое BLoC отправляет после паузы ввода.
 final class CitySearchRequested extends CitySearchEvent {
   const CitySearchRequested(this.query, this.requestId);
