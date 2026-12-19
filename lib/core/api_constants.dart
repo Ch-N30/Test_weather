@@ -1,6 +1,6 @@
 abstract final class ApiConstants {
   static const baseUrl = 'https://api.openweathermap.org/data/2.5';
-  static const apiKey = 'YOUR_OPENWEATHER_API_KEY';
+  static const apiKey = String.fromEnvironment('OPENWEATHER_API_KEY');
 
   static const weather = '/weather';
   static const forecast = '/forecast';
