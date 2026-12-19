@@ -1,0 +1,13 @@
+.dart_tool/
+.flutter-plugins*
+build/
+.idea/
+*.iml
+.DS_Store
+coverage/
+weather.local.json
+lib/main_local.dart
+.env
+*.log
+android/.kotlin/
+android/local.properties

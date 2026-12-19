@@ -1,14 +1,13 @@
 import 'package:bloc/bloc.dart';
 
-import '../../domain/get_weather_use_case.dart';
 import '../../../core/weather_failure.dart';
+import '../get_weather_use_case.dart';
 import 'weather_event.dart';
 import 'weather_state.dart';
 
 class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
-  WeatherBloc(this._getWeather, String city, {int? cityId})
-      : _cityId = cityId,
-        super(WeatherInitial(city)) {
+  WeatherBloc(this._getWeather, String city, {this._cityId})
+    : super(WeatherInitial(city)) {
     on<CitySelected>(
       (event, emit) => _load(event.city.trim(), event.cityId, emit),
     );

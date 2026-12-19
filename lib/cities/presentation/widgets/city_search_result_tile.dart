@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/city_entity.dart';
+import 'city_temperature.dart';
 
 class CitySearchResultTile extends StatelessWidget {
   const CitySearchResultTile({
@@ -20,9 +21,7 @@ class CitySearchResultTile extends StatelessWidget {
       leading: const Icon(Icons.location_on_outlined),
       title: Text(city.name),
       subtitle: city.country.isEmpty ? null : Text(city.country),
-      trailing: isAdded
-          ? const Icon(Icons.check)
-          : Text('${city.temperature.round()}°'),
+      trailing: isAdded ? const Icon(Icons.check) : CityTemperature(city),
       enabled: !isAdded,
       onTap: isAdded ? null : onTap,
     );

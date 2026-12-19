@@ -6,6 +6,8 @@ class FindCitiesUseCase {
 
   final CityRepository _repository;
 
+  Future<CityEntity> nearby() => _repository.findNearbyCity();
+
   Future<List<CityEntity>> call(String query) {
     return _repository.findCities(query);
   }

@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../bloc/weather_bloc.dart';
-import '../bloc/weather_event.dart';
-import '../bloc/weather_state.dart';
+import '../../domain/bloc/weather_bloc.dart';
+import '../../domain/bloc/weather_event.dart';
+import '../../domain/bloc/weather_state.dart';
 
 class WeatherCityBar extends StatelessWidget {
   const WeatherCityBar(this.state, {super.key});

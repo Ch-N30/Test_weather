@@ -1,10 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/bloc/city_list_bloc.dart';
+import '../../domain/bloc/city_list_event.dart';
+import '../../domain/bloc/city_search_bloc.dart';
+import '../../domain/bloc/city_search_event.dart';
+import '../../domain/bloc/city_search_state.dart';
 import '../../domain/entities/city_entity.dart';
-import '../bloc/city_list_bloc.dart';
-import '../bloc/city_list_event.dart';
-import '../bloc/city_list_state.dart';
 import 'city_search_suggestions.dart';
 
 class CitySearchField extends StatefulWidget {
@@ -21,7 +23,7 @@ class _CitySearchFieldState extends State<CitySearchField> {
   void initState() {
     super.initState();
     _controller = TextEditingController(
-      text: context.read<CityListBloc>().state.search.query,
+      text: context.read<CitySearchBloc>().state.query,
     );
   }
 
@@ -32,7 +34,13 @@ class _CitySearchFieldState extends State<CitySearchField> {
   }
 
   void _onChanged(String value) {
-    context.read<CityListBloc>().add(CitySearchChanged(value));
+    context.read<CitySearchBloc>().add(CitySearchChanged(value));
+  }
+
+  void _locate() {
+    FocusScope.of(context).unfocus();
+    _controller.clear();
+    context.read<CitySearchBloc>().add(const NearbyCityRequested());
   }
 
   void _clear() {
@@ -41,17 +49,17 @@ class _CitySearchFieldState extends State<CitySearchField> {
   }
 
   void _select(CityEntity city) {
-    _controller.clear();
+    _clear();
     FocusScope.of(context).unfocus();
     context.read<CityListBloc>().add(CityAdded(city));
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CityListBloc, CityListState>(
-      buildWhen: (previous, current) =>
-          previous.search != current.search ||
-          previous.cities != current.cities,
+    final addedCityIds = context.select(
+      (CityListBloc bloc) => bloc.state.addedCityIds,
+    );
+    return BlocBuilder<CitySearchBloc, CitySearchState>(
       builder: (context, state) {
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -63,8 +71,12 @@ class _CitySearchFieldState extends State<CitySearchField> {
               decoration: InputDecoration(
                 hintText: 'Найти город',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: state.search.query.isEmpty
-                    ? null
+                suffixIcon: state.query.isEmpty && !state.byLocation
+                    ? IconButton(
+                        tooltip: 'Найти город по геолокации',
+                        onPressed: _locate,
+                        icon: const Icon(Icons.my_location),
+                      )
                     : IconButton(
                         tooltip: 'Очистить поиск',
                         onPressed: _clear,
@@ -75,10 +87,10 @@ class _CitySearchFieldState extends State<CitySearchField> {
                 fillColor: Colors.white,
               ),
             ),
-            if (state.search.query.isNotEmpty)
+            if (state.query.isNotEmpty || state.byLocation)
               CitySearchSuggestions(
-                search: state.search,
-                addedCityIds: state.addedCityIds,
+                search: state,
+                addedCityIds: addedCityIds,
                 onSelected: _select,
               ),
           ],
